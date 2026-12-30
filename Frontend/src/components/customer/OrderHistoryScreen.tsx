@@ -173,7 +173,7 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({ onBack }
                               </div>
                             </div>
                             <p className="text-sm" style={{ color: '#D2691E' }}>
-                              ${(item.price_at_time * item.quantity).toFixed(2)}
+                              SAR {(item.price_at_time * item.quantity).toFixed(2)}
                             </p>
                           </div>
                         ))}
@@ -194,7 +194,7 @@ export const OrderHistoryScreen: React.FC<OrderHistoryScreenProps> = ({ onBack }
                         <div className="flex items-center justify-between">
                           <span style={{ color: '#8B4513' }}>Total</span>
                           <span className="text-lg" style={{ color: '#D2691E' }}>
-                            ${order.total_amount.toFixed(2)}
+                            SAR {order.total_amount.toFixed(2)}
                           </span>
                         </div>
                       </div>

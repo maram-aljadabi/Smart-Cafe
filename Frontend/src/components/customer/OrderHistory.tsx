@@ -165,7 +165,7 @@ export const OrderHistory: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="text-right">
                       <p className="text-lg" style={{ color: '#D2691E' }}>
-                        ${order.total_amount.toFixed(2)}
+                        SAR {order.total_amount.toFixed(2)}
                       </p>
                       <p className="text-sm text-gray-600">Total Amount</p>
                     </div>
@@ -238,11 +238,11 @@ const OrderDetailsView: React.FC<{ order: OrderWithDetails }> = ({ order }) => (
               <div>
                 <p className="font-medium">{item.product_name}</p>
                 <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
-                <p className="text-sm text-gray-600">Price: ${item.price_at_time}</p>
+                <p className="text-sm text-gray-600">Price: SAR {item.price_at_time}</p>
               </div>
             </div>
             <p className="font-medium" style={{ color: '#D2691E' }}>
-              ${(item.price_at_time * item.quantity).toFixed(2)}
+              SAR {(item.price_at_time * item.quantity).toFixed(2)}
             </p>
           </div>
         ))}
@@ -261,7 +261,7 @@ const OrderDetailsView: React.FC<{ order: OrderWithDetails }> = ({ order }) => (
     <div className="pt-4 border-t">
       <div className="flex justify-between text-xl">
         <span style={{ color: '#8B4513' }}>Total Amount:</span>
-        <span style={{ color: '#D2691E' }}>${order.total_amount.toFixed(2)}</span>
+        <span style={{ color: '#D2691E' }}>SAR {order.total_amount.toFixed(2)}</span>
       </div>
     </div>
   </div>

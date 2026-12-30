@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Minus, Star, Clock } from 'lucide-react';
+import { Plus, Minus, Clock } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Card, CardContent } from '../ui/card';
@@ -27,9 +27,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     setQuantity(1);
   };
 
-  const ProductContent = () => (
+  const renderProductContent = () => (
     <>
-      <div className={viewMode === 'grid' ? 'aspect-square mb-4' : 'w-24 h-24 flex-shrink-0'}>
+      <div className={viewMode === 'grid' ? 'cafe-product-media' : 'cafe-product-media cafe-product-media-list'}>
         <ImageWithFallback
           src={product.image_url}
           alt={product.name}
@@ -44,7 +44,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         )}
       </div>
 
-      <div className={viewMode === 'list' ? 'flex-1 mr-4' : ''}>
+      <div className="cafe-product-copy">
         <h3 className="text-lg mb-2" style={{ color: '#8B4513' }}>
           {product.name}
         </h3>
@@ -55,17 +55,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         <div className="flex items-center justify-between mb-4">
           <span className="text-xl" style={{ color: '#D2691E' }}>
-            ${Number(product.price).toFixed(2)}
+            SAR {Number(product.price).toFixed(2)}
           </span>
-          
-          <div className="flex items-center gap-1">
-            <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-            <span className="text-sm text-gray-600">4.5</span>
-          </div>
         </div>
 
         {product.is_available && (
-          <div className="space-y-3">
+          <div className="cafe-product-actions space-y-3">
             <div className="flex items-center justify-center gap-3">
               <Button
                 variant="outline"
@@ -104,14 +99,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   if (viewMode === 'list') {
     return (
       <motion.div
-        whileHover={{ scale: 1.02 }}
+        whileHover={{ y: -2 }}
         transition={{ duration: 0.2 }}
       >
         <Card className="overflow-hidden">
           <CardContent className="p-4">
-            <div className="flex items-start gap-4">
-              <div className="relative">
-                <ProductContent />
+            <div className="cafe-product-list-layout">
+              <div className="cafe-product-list-content">
+                {renderProductContent()}
               </div>
               
               <div className="flex-shrink-0">
@@ -133,13 +128,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <motion.div
-      whileHover={{ scale: 1.05 }}
+      whileHover={{ y: -3 }}
       transition={{ duration: 0.2 }}
     >
-      <Card className="overflow-hidden h-full">
-        <CardContent className="p-4">
-          <div className="relative">
-            <ProductContent />
+      <Card className="cafe-product-card">
+        <CardContent className="cafe-product-card-body">
+          <div className="cafe-product-grid-content">
+                {renderProductContent()}
           </div>
           
           <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
@@ -190,13 +185,8 @@ const ProductDetailDialog: React.FC<{
           
           <div className="flex items-center justify-between mb-4">
             <span className="text-2xl" style={{ color: '#D2691E' }}>
-              ${Number(product.price).toFixed(2)}
+              SAR {Number(product.price).toFixed(2)}
             </span>
-            
-            <div className="flex items-center gap-1">
-              <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-              <span className="text-sm text-gray-600">4.5 (120 reviews)</span>
-            </div>
           </div>
 
           <div className="flex items-center gap-2 mb-4 text-sm text-gray-600">
@@ -231,7 +221,7 @@ const ProductDetailDialog: React.FC<{
                 onClick={handleAddToCart}
                 style={{ backgroundColor: '#8B4513' }}
               >
-                Add {quantity} to Cart - ${(product.price * quantity).toFixed(2)}
+                Add {quantity} to Cart - SAR {(product.price * quantity).toFixed(2)}
               </Button>
             </div>
           ) : (

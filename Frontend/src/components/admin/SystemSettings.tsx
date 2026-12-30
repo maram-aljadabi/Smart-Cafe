@@ -216,7 +216,7 @@ export const SystemSettings: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="deliveryFee">Delivery Fee ($)</Label>
+                <Label htmlFor="deliveryFee">Delivery Fee (SAR)</Label>
                 <Input
                   id="deliveryFee"
                   type="number"
@@ -228,7 +228,7 @@ export const SystemSettings: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="minOrderAmount">Minimum Order Amount ($)</Label>
+                <Label htmlFor="minOrderAmount">Minimum Order Amount (SAR)</Label>
                 <Input
                   id="minOrderAmount"
                   type="number"

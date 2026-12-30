@@ -1,3 +1,15 @@
 # Screenshots
 
-Add original screenshots of the running application here when available, using demo data only. Recommended views: customer menu, cashier orders and administrator dashboard. Do not capture real customer or payment details.
+The application is shown with demonstration data, not real customer or payment records.
+
+## Customer — menu and ordering
+
+![Customer menu](screenshots/customer-menu.png)
+
+## Cashier — order management
+
+![Cashier orders](screenshots/cashier-orders.png)
+
+## Administrator — dashboard overview
+
+![Admin dashboard](screenshots/admin-dashboard.png)

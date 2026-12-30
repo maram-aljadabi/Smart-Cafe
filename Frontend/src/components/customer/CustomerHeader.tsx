@@ -44,17 +44,12 @@ export const CustomerHeader: React.FC<CustomerHeaderProps> = ({
     <motion.header
       initial={{ y: -100 }}
       animate={{ y: 0 }}
-      className="fixed top-0 left-0 right-0 z-50 border-b"
+      className="cafe-header"
       style={{ backgroundColor: '#fefcf8', borderColor: '#D2691E' }}
     >
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="cafe-header-inner">
         {/* Logo */}
-        <div className="flex items-center gap-2">
-          <Coffee className="w-8 h-8" style={{ color: '#8B4513' }} />
-          <span className="text-xl" style={{ color: '#8B4513' }}>
-            Smart Café
-          </span>
-        </div>
+        <div className="cafe-brand"><div className="cafe-brand-mark"><Coffee size={24} /></div><span className="cafe-brand-name">Smart Café</span></div>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-6">
@@ -89,9 +84,6 @@ export const CustomerHeader: React.FC<CustomerHeaderProps> = ({
             onClick={() => onNavigate?.('orders')}
           >
             Order History
-          </Button>
-          <Button variant="ghost" style={{ color: '#8B4513' }}>
-            Offers
           </Button>
         </nav>
 

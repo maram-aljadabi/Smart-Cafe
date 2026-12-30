@@ -93,7 +93,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onBackToLogin }) => 
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="min-h-screen flex items-center justify-center p-4"
+        className="cafe-auth-screen min-h-screen flex items-center justify-center p-4"
         style={{ backgroundColor: '#fefcf8' }}
       >
         <Card className="w-full max-w-md" style={{ borderColor: '#D2691E' }}>
@@ -124,7 +124,7 @@ export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onBackToLogin }) => 
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="min-h-screen flex items-center justify-center p-4"
+      className="cafe-auth-screen min-h-screen flex items-center justify-center p-4"
       style={{ backgroundColor: '#fefcf8' }}
     >
       <Card className="w-full max-w-md" style={{ borderColor: '#D2691E' }}>

@@ -96,13 +96,13 @@ export const ProductManagement: React.FC = () => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6"
+      className="cafe-product-management"
     >
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="cafe-product-heading">
         <div>
           <h2 className="text-2xl mb-2" style={{ color: '#8B4513' }}>
-            Product Management
+            Products
           </h2>
           <p className="text-gray-600">Add and edit café products</p>
         </div>
@@ -147,9 +147,9 @@ export const ProductManagement: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card className="cafe-filter-panel">
         <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="cafe-filter-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
@@ -178,7 +178,7 @@ export const ProductManagement: React.FC = () => {
       </Card>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="cafe-product-stats">
         <Card>
           <CardContent className="p-4">
             <div className="text-center">
@@ -225,7 +225,7 @@ export const ProductManagement: React.FC = () => {
       </div>
 
       {/* Products Table */}
-      <Card>
+      <Card className="cafe-products-panel">
         <CardHeader>
           <CardTitle>Product List ({filteredProducts.length})</CardTitle>
         </CardHeader>
@@ -236,7 +236,7 @@ export const ProductManagement: React.FC = () => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <Table>
+              <Table className="cafe-products-table">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Image</TableHead>
@@ -258,7 +258,7 @@ export const ProductManagement: React.FC = () => {
                         />
                       </TableCell>
                       <TableCell>
-                        <div>
+                        <div className="cafe-product-info">
                           <p className="font-medium">{product.name}</p>
                           <p className="text-sm text-gray-600 line-clamp-1">
                             {product.description}
@@ -272,7 +272,7 @@ export const ProductManagement: React.FC = () => {
                       </TableCell>
                       <TableCell>
                         <span style={{ color: '#D2691E' }}>
-                          ${Number(product.price).toFixed(2)}
+                          SAR {Number(product.price).toFixed(2)}
                         </span>
                       </TableCell>
                       <TableCell>
@@ -408,7 +408,7 @@ const ProductFormDialog: React.FC<{
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="price">السعر (ر.س)</Label>
+            <Label htmlFor="price">Price (SAR)</Label>
             <Input
               id="price"
               type="number"

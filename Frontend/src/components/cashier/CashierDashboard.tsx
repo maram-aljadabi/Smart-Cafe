@@ -16,11 +16,14 @@ import { apiService } from '../../services/api';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { toast } from 'sonner';
 
+const statusLabel = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+
 export const CashierDashboard: React.FC = () => {
   const { user } = useAuth();
   const [orders, setOrders] = useState<OrderWithDetails[]>([]);
+  const [allOrders, setAllOrders] = useState<OrderWithDetails[]>([]);
   const [orderStatuses, setOrderStatuses] = useState<OrderStatus[]>([]);
-  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [filterStatus, setFilterStatus] = useState<string>('active');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<OrderWithDetails | null>(null);
 
@@ -34,19 +37,22 @@ export const CashierDashboard: React.FC = () => {
 
   const loadData = async () => {
     try {
-      const [ordersData, statusesData] = await Promise.all([
+      const [ordersData, statusesData, allOrdersData] = await Promise.all([
         apiService.getActiveOrders(),
-        apiService.getOrderStatuses()
+        apiService.getOrderStatuses(),
+        apiService.getOrders()
       ]);
       
       // Ensure data is an array before setting state
       setOrders(Array.isArray(ordersData) ? ordersData : []);
+      setAllOrders(Array.isArray(allOrdersData) ? allOrdersData : []);
       setOrderStatuses(Array.isArray(statusesData) ? statusesData : []);
     } catch (error) {
       console.error('Failed to load data:', error);
       toast.error('Failed to load data');
       // Set empty arrays as fallback
       setOrders([]);
+      setAllOrders([]);
       setOrderStatuses([]);
     } finally {
       setIsLoading(false);
@@ -65,7 +71,7 @@ export const CashierDashboard: React.FC = () => {
   };
 
   const getStatusColor = (statusName: string) => {
-    switch (statusName) {
+    switch (statusLabel(statusName)) {
       case 'Pending':
         return 'bg-yellow-100 text-yellow-800';
       case 'Preparing':
@@ -94,23 +100,26 @@ export const CashierDashboard: React.FC = () => {
     }
   };
 
-  const filteredOrders = filterStatus === 'all' 
-    ? (orders || [])
-    : (orders || []).filter(order => 
-        order.status.toString() === filterStatus || 
-        order.status_name === filterStatus
-      );
+  const filteredOrders = filterStatus === 'active'
+    ? orders
+    : filterStatus === 'all'
+      ? allOrders
+      : allOrders.filter(order => String(order.status) === filterStatus);
+
+  const countByStatus = (status: OrderStatus) => allOrders.filter(order =>
+    String(order.status) === String(status.id)
+  ).length;
 
   if (isLoading) {
     return <LoadingSpinner text="Loading orders..." />;
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#fefcf8' }}>
+    <div className="cafe-app cafe-cashier">
       <CashierHeader user={user!} />
 
-      <main className="pt-16 pb-6">
-        <div className="container mx-auto px-4">
+      <main className="cafe-main">
+        <div className="cafe-page-container">
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -120,7 +129,7 @@ export const CashierDashboard: React.FC = () => {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h1 className="text-3xl mb-2" style={{ color: '#8B4513' }}>
-                  Cashier Dashboard
+                  Orders
                 </h1>
                 <p className="text-gray-600">Manage active orders</p>
               </div>
@@ -136,78 +145,32 @@ export const CashierDashboard: React.FC = () => {
             </div>
 
             {/* Stats Cards */}
-            <div className="flex gap-2 mb-6">
+            <div className="cafe-cashier-stats">
               <Card className="flex-1">
                 <CardContent className="p-2">
                   <div className="flex flex-col items-center text-center">
                     <Clock className="w-4 h-4 text-yellow-500 mb-1" />
-                    <p className="text-lg font-bold" style={{ color: '#8B4513' }}>
-                      {orders.length}
-                    </p>
+                    <p className="text-lg font-bold">{orders.length}</p>
                     <p className="text-xs text-gray-600">Active</p>
                   </div>
                 </CardContent>
               </Card>
-
-              <Card className="flex-1">
-                <CardContent className="p-2">
-                  <div className="flex flex-col items-center text-center">
-                    <Clock className="w-4 h-4 text-orange-500 mb-1" />
-                    <p className="text-lg font-bold" style={{ color: '#8B4513' }}>
-                      {(orders || []).filter(o => o.status_name === 'pending' || o.status === 1).length}
-                    </p>
-                    <p className="text-xs text-gray-600">Pending</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="flex-1">
-                <CardContent className="p-2">
-                  <div className="flex flex-col items-center text-center">
-                    <CheckCircle className="w-4 h-4 text-blue-500 mb-1" />
-                    <p className="text-lg font-bold" style={{ color: '#8B4513' }}>
-                      {(orders || []).filter(o => o.status_name === 'confirmed' || o.status === 2).length}
-                    </p>
-                    <p className="text-xs text-gray-600">Confirmed</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="flex-1">
-                <CardContent className="p-2">
-                  <div className="flex flex-col items-center text-center">
-                    <RefreshCw className="w-4 h-4 text-blue-500 mb-1" />
-                    <p className="text-lg font-bold" style={{ color: '#8B4513' }}>
-                      {(orders || []).filter(o => o.status_name === 'preparing' || o.status === 3).length}
-                    </p>
-                    <p className="text-xs text-gray-600">Preparing</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="flex-1">
-                <CardContent className="p-2">
-                  <div className="flex flex-col items-center text-center">
-                    <CheckCircle className="w-4 h-4 text-green-500 mb-1" />
-                    <p className="text-lg font-bold" style={{ color: '#8B4513' }}>
-                      {(orders || []).filter(o => o.status_name === 'ready' || o.status === 4).length}
-                    </p>
-                    <p className="text-xs text-gray-600">Ready</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="flex-1">
-                <CardContent className="p-2">
-                  <div className="flex flex-col items-center text-center">
-                    <CheckCircle className="w-4 h-4 text-green-600 mb-1" />
-                    <p className="text-lg font-bold" style={{ color: '#8B4513' }}>
-                      {(orders || []).filter(o => o.status_name === 'delivered' || o.status === 5).length}
-                    </p>
-                    <p className="text-xs text-gray-600">Delivered</p>
-                  </div>
-                </CardContent>
-              </Card>
+              {orderStatuses.map(status => {
+                const name = status.status_name.toLowerCase();
+                const Icon = name === 'cancelled' ? XCircle : name === 'preparing' ? RefreshCw : name === 'pending' ? Clock : CheckCircle;
+                const color = name === 'cancelled' ? 'text-red-500' : name === 'pending' ? 'text-orange-500' : name === 'preparing' ? 'text-blue-500' : 'text-green-600';
+                return (
+                  <Card key={status.id} className="flex-1">
+                    <CardContent className="p-2">
+                      <div className="flex flex-col items-center text-center">
+                        <Icon className={`w-4 h-4 mb-1 ${color}`} />
+                        <p className="text-lg font-bold">{countByStatus(status)}</p>
+                        <p className="text-xs text-gray-600">{statusLabel(status.status_name)}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
 
             {/* Filters */}
@@ -217,10 +180,11 @@ export const CashierDashboard: React.FC = () => {
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="active">Active Orders</SelectItem>
                   <SelectItem value="all">All Orders</SelectItem>
                   {(orderStatuses || []).map(status => (
                     <SelectItem key={status.id} value={status.id.toString()}>
-                      {status.status_name}
+                      {statusLabel(status.status_name)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -239,7 +203,7 @@ export const CashierDashboard: React.FC = () => {
                 <p className="text-gray-500">No orders to display</p>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="cafe-order-grid">
                 {(filteredOrders || []).map((order, index) => (
                   <motion.div
                     key={order.id}
@@ -294,7 +258,7 @@ const OrderCard: React.FC<{
   onViewDetails: () => void;
 }> = ({ order, orderStatuses, onStatusUpdate, onViewDetails }) => {
   const getStatusColor = (statusName: string) => {
-    switch (statusName) {
+    switch (statusLabel(statusName)) {
       case 'Pending':
         return 'bg-yellow-100 text-yellow-800';
       case 'Preparing':
@@ -331,13 +295,13 @@ const OrderCard: React.FC<{
             {getOrderTypeIcon(order.order_type)} Order #{order.id}
           </CardTitle>
           <Badge className={getStatusColor(order.status_name)}>
-            {order.status_name}
+            {statusLabel(order.status_name)}
           </Badge>
         </div>
         
         <div className="text-sm text-gray-600">
           <p>Customer: {order.user_name}</p>
-          <p>Time: {new Date(order.order_date).toLocaleTimeString()}</p>
+          <p>Time: {new Date(order.order_date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</p>
           {order.table_number && <p>Table: {order.table_number}</p>}
           {order.delivery_address && (
             <p className="line-clamp-1">Address: {order.delivery_address}</p>
@@ -390,11 +354,11 @@ const OrderCard: React.FC<{
           </Button>
 
           <div className="flex gap-2">
-            {order.status_name === 'Pending' && (
+            {order.status_name.toLowerCase() === 'pending' && (
               <Button
                 className="flex-1"
                 onClick={() => {
-                  const prepareStatus = orderStatuses.find(s => s.status_name === 'Preparing');
+                  const prepareStatus = orderStatuses.find(s => s.status_name.toLowerCase() === 'preparing');
                   if (prepareStatus) onStatusUpdate(order.id, prepareStatus.id);
                 }}
                 style={{ backgroundColor: '#8B4513' }}
@@ -403,11 +367,11 @@ const OrderCard: React.FC<{
               </Button>
             )}
 
-            {order.status_name === 'Preparing' && (
+            {order.status_name.toLowerCase() === 'preparing' && (
               <Button
                 className="flex-1"
                 onClick={() => {
-                  const readyStatus = orderStatuses.find(s => s.status_name === 'Ready');
+                  const readyStatus = orderStatuses.find(s => s.status_name.toLowerCase() === 'ready');
                   if (readyStatus) onStatusUpdate(order.id, readyStatus.id);
                 }}
                 style={{ backgroundColor: '#D2691E' }}
@@ -416,11 +380,11 @@ const OrderCard: React.FC<{
               </Button>
             )}
 
-            {order.status_name === 'Ready' && (
+            {order.status_name.toLowerCase() === 'ready' && (
               <Button
                 className="flex-1"
                 onClick={() => {
-                  const completeStatus = orderStatuses.find(s => s.status_name === 'Completed');
+                  const completeStatus = orderStatuses.find(s => s.status_name.toLowerCase() === 'completed');
                   if (completeStatus) onStatusUpdate(order.id, completeStatus.id);
                 }}
                 style={{ backgroundColor: '#22c55e' }}
@@ -525,7 +489,7 @@ const OrderDetailsContent: React.FC<{
           <SelectContent>
             {orderStatuses.map(status => (
               <SelectItem key={status.id} value={status.id.toString()}>
-                {status.status_name}
+                {statusLabel(status.status_name)}
               </SelectItem>
             ))}
           </SelectContent>

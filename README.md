@@ -16,6 +16,22 @@ Smart Café is an academic software development project that connects customer o
 
 The application uses role-based interfaces and a Django REST API. Payment recording is not a claim of a live payment-gateway integration.
 
+## Screenshots
+
+The following screenshots show the application's three role-based interfaces using demonstration data. The menu photographs are illustrative assets generated for the project.
+
+### Customer — menu and ordering
+
+![Customer menu with products, category filters and cart controls](docs/screenshots/customer-menu.png)
+
+### Cashier — order management
+
+![Cashier dashboard with order status summaries and active order cards](docs/screenshots/cashier-orders.png)
+
+### Administrator — overview
+
+![Administrator dashboard with navigation, summary cards and quick actions](docs/screenshots/admin-dashboard.png)
+
 ## Technology stack
 
 - **Frontend:** React 18, TypeScript, Vite, Radix UI
@@ -71,6 +87,8 @@ npm run dev
 ```
 
 Visit http://localhost:3000. The frontend uses the real Django API by default. To use a different endpoint, set `VITE_API_BASE_URL` in the frontend environment file.
+
+For a frontend-only demonstration (without Django), enable mock data in development mode by setting `VITE_USE_MOCK_DATA=true` before starting Vite. The demo accounts are `1111` (customer), `2222` (cashier), and `3333` (administrator), with password `1234`. Mock data is disabled by default and cannot be enabled in a production build.
 
 Optional sample records can be created in a disposable local development database using `python manage.py setup_demo_data`. Do not use its demo accounts in a shared or production deployment.
 

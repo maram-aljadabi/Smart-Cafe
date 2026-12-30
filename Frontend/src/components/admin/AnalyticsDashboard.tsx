@@ -111,7 +111,7 @@ export const AnalyticsDashboard: React.FC = () => {
               <div>
                 <p className="text-sm text-gray-600">Total Sales</p>
                 <p className="text-2xl" style={{ color: '#8B4513' }}>
-                  ${(kpis.total_revenue || 0).toLocaleString('en-US')}
+                  SAR {(kpis.total_revenue || 0).toLocaleString('en-US')}
                 </p>
                 <div className={`flex items-center gap-1 mt-1 text-sm ${(kpis.revenue_growth || 0) >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                   {(kpis.revenue_growth || 0) >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
@@ -165,7 +165,7 @@ export const AnalyticsDashboard: React.FC = () => {
               <div>
                 <p className="text-sm text-gray-600">Average Order Value</p>
                 <p className="text-2xl" style={{ color: '#8B4513' }}>
-                  ${(Number(kpis.avg_order_value) || 0).toFixed(2)}
+                  SAR {(Number(kpis.avg_order_value) || 0).toFixed(2)}
                 </p>
                 <div className="flex items-center gap-1 mt-1 text-sm text-green-600">
                   <TrendingUp className="w-3 h-3" />
@@ -271,7 +271,7 @@ export const AnalyticsDashboard: React.FC = () => {
                   </div>
                   <div className="text-right">
                     <p className="font-medium" style={{ color: '#D2691E' }}>
-                      ${(Number(product.revenue) || 0).toLocaleString('en-US')}
+                      SAR {(Number(product.revenue) || 0).toLocaleString('en-US')}
                     </p>
                     <p className="text-sm text-gray-600">{product.sales || 0} units</p>
                   </div>
@@ -295,7 +295,7 @@ export const AnalyticsDashboard: React.FC = () => {
               <YAxis yAxisId="left" />
               <YAxis yAxisId="right" orientation="right" />
               <Tooltip />
-              <Bar yAxisId="left" dataKey="sales" fill="#8B4513" name="Sales ($)" />
+              <Bar yAxisId="left" dataKey="sales" fill="#8B4513" name="Sales (SAR)" />
               <Bar yAxisId="right" dataKey="orders" fill="#D2691E" name="Number of Orders" />
             </BarChart>
           </ResponsiveContainer>

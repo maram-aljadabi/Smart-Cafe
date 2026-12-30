@@ -117,7 +117,7 @@ export const CustomerDashboard: React.FC = () => {
   // Render different screens based on navigation
   if (currentScreen === 'orders') {
     return (
-      <div className="min-h-screen" style={{ backgroundColor: '#fefcf8' }}>
+      <div className="cafe-app cafe-customer">
         <CustomerHeader 
           user={user!} 
           cartItemsCount={cartItemsCount}
@@ -139,7 +139,7 @@ export const CustomerDashboard: React.FC = () => {
 
   if (currentScreen === 'recommendations') {
     return (
-      <div className="min-h-screen" style={{ backgroundColor: '#fefcf8' }}>
+      <div className="cafe-app cafe-customer">
         <CustomerHeader 
           user={user!} 
           cartItemsCount={cartItemsCount}
@@ -148,8 +148,8 @@ export const CustomerDashboard: React.FC = () => {
           onRecommendationsClick={() => setIsRecommendationsSidebarOpen(true)}
           currentScreen={currentScreen}
         />
-        <main className="pt-16 pb-6">
-          <div className="container mx-auto px-4">
+        <main className="cafe-main">
+          <div className="cafe-page-container">
             <RecommendationsPage />
           </div>
         </main>
@@ -169,7 +169,7 @@ export const CustomerDashboard: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#fefcf8' }}>
+    <div className="cafe-app cafe-customer">
       <CustomerHeader 
         user={user!} 
         cartItemsCount={cartItemsCount}
@@ -178,18 +178,18 @@ export const CustomerDashboard: React.FC = () => {
         currentScreen={currentScreen}
       />
 
-      <main className="pt-16 pb-6">
-        <div className="container mx-auto px-4">
+      <main className="cafe-main">
+        <div className="cafe-page-container">
           {/* Welcome Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
+            className="cafe-menu-hero"
           >
             <h1 className="text-3xl mb-2" style={{ color: '#8B4513' }}>
-              Welcome {user?.name}
+              Explore the menu
             </h1>
-            <p className="text-gray-600">Discover our delicious menu of drinks and food</p>
+            <p className="text-gray-600">Welcome, {user?.name}. Choose your favorite drinks and treats.</p>
           </motion.div>
 
           {/* Search and Filters */}
@@ -197,7 +197,7 @@ export const CustomerDashboard: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="mb-6 space-y-4"
+            className="cafe-menu-filters"
           >
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
@@ -282,7 +282,7 @@ export const CustomerDashboard: React.FC = () => {
             ) : (
               <div className={
                 viewMode === 'grid' 
-                  ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6'
+                  ? 'cafe-menu-grid'
                   : 'space-y-4'
               }>
                 {(sortedProducts || []).map((product, index) => (

@@ -201,7 +201,7 @@ export const OrderManagement: React.FC = () => {
                     </TableCell>
                     <TableCell>
                       <span style={{ color: '#D2691E' }}>
-                        ${order.total_amount.toFixed(2)}
+                        SAR {order.total_amount.toFixed(2)}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -275,7 +275,7 @@ const OrderDetailsView: React.FC<{ order: OrderWithDetails }> = ({ order }) => (
               <p className="font-medium">{item.product_name}</p>
               <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
             </div>
-            <p className="font-medium">${(item.price_at_time * item.quantity).toFixed(2)}</p>
+            <p className="font-medium">SAR {(item.price_at_time * item.quantity).toFixed(2)}</p>
           </div>
         ))}
       </div>
@@ -284,7 +284,7 @@ const OrderDetailsView: React.FC<{ order: OrderWithDetails }> = ({ order }) => (
     <div className="pt-4 border-t">
       <div className="flex justify-between text-lg font-medium">
         <span>Total Amount:</span>
-        <span style={{ color: '#D2691E' }}>${order.total_amount.toFixed(2)}</span>
+        <span style={{ color: '#D2691E' }}>SAR {order.total_amount.toFixed(2)}</span>
       </div>
     </div>
 

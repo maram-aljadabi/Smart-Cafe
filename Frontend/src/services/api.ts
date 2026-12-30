@@ -21,6 +21,7 @@ import {
 class ApiService {
   private baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
   private token: string | null = null;
+  private mockOrderData: OrderWithDetails[] | null = null;
 
   setToken(token: string) {
     this.token = token;
@@ -42,7 +43,7 @@ class ApiService {
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     // In development mode, use mock data directly
     // This can be changed later to connect to the real backend
-    const useMockData = false; // Set to true for mock data, false for real backend
+    const useMockData = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_DATA === 'true';
     
     if (useMockData) {
       console.log('Using mock data for endpoint:', endpoint);
@@ -140,7 +141,15 @@ class ApiService {
   private getMockResponse<T>(endpoint: string, options: RequestInit): T {
     // Handle PATCH requests for order updates
     if (options.method === 'PATCH' && endpoint.startsWith('/orders/')) {
-      return { success: true, message: 'Order updated successfully' } as T;
+      const orderId = Number(endpoint.split('/')[2]);
+      const updates = options.body ? JSON.parse(options.body as string) : {};
+      const order = this.getMockOrders().find(item => item.id === orderId);
+      const statuses = this.getMockResponse<OrderStatus[]>('/order-statuses/', { method: 'GET' });
+      const status = statuses.find(item => String(item.id) === String(updates.status));
+      if (!order || !status) throw new Error('Order or status not found');
+      order.status = status.id;
+      order.status_name = status.status_name;
+      return { ...order } as T;
     }
 
     // Handle POST requests for order creation
@@ -358,7 +367,7 @@ class ApiService {
           name: 'Americano',
           description: 'Classic americano coffee made from high-quality coffee beans',
           price: 15.00,
-          image_url: 'https://images.unsplash.com/photo-1510591160862-de0fe9e1e8e6?w=400&h=400&fit=crop',
+          image_url: '/images/menu/americano.jpg',
           is_available: true,
           category: 1
         },
@@ -367,7 +376,7 @@ class ApiService {
           name: 'Cappuccino',
           description: 'Cappuccino coffee with frothed milk and creamy foam',
           price: 18.00,
-          image_url: 'https://images.unsplash.com/photo-1566753323163-79e1b44b3e77?w=400&h=400&fit=crop',
+          image_url: '/images/menu/cappuccino.jpg',
           is_available: true,
           category: 1
         },
@@ -376,7 +385,7 @@ class ApiService {
           name: 'Mocha',
           description: 'Rich coffee blend with chocolate and steamed milk',
           price: 20.00,
-          image_url: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop',
+          image_url: '/images/menu/mocha.jpg',
           is_available: true,
           category: 1
         },
@@ -385,7 +394,7 @@ class ApiService {
           name: 'Espresso',
           description: 'Strong, concentrated coffee shot',
           price: 12.00,
-          image_url: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=400&h=400&fit=crop',
+          image_url: '/images/menu/espresso.jpg',
           is_available: true,
           category: 1
         },
@@ -396,7 +405,7 @@ class ApiService {
           name: 'Iced Latte',
           description: 'Cold latte coffee with milk and ice',
           price: 16.00,
-          image_url: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=400&fit=crop',
+          image_url: '/images/menu/iced-latte.jpg',
           is_available: true,
           category: 2
         },
@@ -405,7 +414,7 @@ class ApiService {
           name: 'Cold Brew',
           description: 'Smooth cold-brewed coffee served over ice',
           price: 17.00,
-          image_url: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400&h=400&fit=crop',
+          image_url: '/images/menu/cold-brew.jpg',
           is_available: true,
           category: 2
         },
@@ -414,7 +423,7 @@ class ApiService {
           name: 'Iced Tea',
           description: 'Refreshing iced tea with lemon',
           price: 14.00,
-          image_url: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop',
+          image_url: '/images/menu/iced-tea.jpg',
           is_available: true,
           category: 2
         },
@@ -425,7 +434,7 @@ class ApiService {
           name: 'Frappuccino',
           description: 'Blended coffee drink with ice and whipped cream',
           price: 22.00,
-          image_url: 'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=400&h=400&fit=crop',
+          image_url: '/images/menu/frappuccino.jpg',
           is_available: true,
           category: 3
         },
@@ -434,7 +443,7 @@ class ApiService {
           name: 'Caramel Frappé',
           description: 'Blended coffee with caramel sauce and ice',
           price: 24.00,
-          image_url: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=400&fit=crop',
+          image_url: '/images/menu/caramel-frappe.jpg',
           is_available: true,
           category: 3
         },
@@ -443,7 +452,7 @@ class ApiService {
           name: 'Chocolate Smoothie',
           description: 'Rich chocolate smoothie with ice cream',
           price: 25.00,
-          image_url: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=400&fit=crop',
+          image_url: '/images/menu/chocolate-smoothie.jpg',
           is_available: true,
           category: 3
         },
@@ -454,7 +463,7 @@ class ApiService {
           name: 'Chocolate Cake',
           description: 'Rich chocolate cake with layers of cream',
           price: 25.00,
-          image_url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=400&fit=crop',
+          image_url: '/images/menu/chocolate-cake.jpg',
           is_available: true,
           category: 4
         },
@@ -463,7 +472,7 @@ class ApiService {
           name: 'Cheesecake',
           description: 'Creamy New York style cheesecake',
           price: 28.00,
-          image_url: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=400&h=400&fit=crop',
+          image_url: '/images/menu/cheesecake.jpg',
           is_available: true,
           category: 4
         },
@@ -472,7 +481,7 @@ class ApiService {
           name: 'Tiramisu',
           description: 'Classic Italian coffee-flavored dessert',
           price: 30.00,
-          image_url: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=400&fit=crop',
+          image_url: '/images/menu/tiramisu.jpg',
           is_available: true,
           category: 4
         },
@@ -483,7 +492,7 @@ class ApiService {
           name: 'Croissant',
           description: 'Buttery, flaky pastry perfect with coffee',
           price: 12.00,
-          image_url: 'https://images.unsplash.com/photo-1555507036-ab794f773d83?w=400&h=400&fit=crop',
+          image_url: '/images/menu/croissant.jpg',
           is_available: true,
           category: 5
         },
@@ -492,7 +501,7 @@ class ApiService {
           name: 'Danish Pastry',
           description: 'Sweet pastry with fruit filling',
           price: 14.00,
-          image_url: 'https://images.unsplash.com/photo-1586985289906-406988974504?w=400&h=400&fit=crop',
+          image_url: '/images/menu/danish-pastry.jpg',
           is_available: true,
           category: 5
         },
@@ -501,7 +510,7 @@ class ApiService {
           name: 'Muffin',
           description: 'Fresh blueberry muffin',
           price: 10.00,
-          image_url: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=400&h=400&fit=crop',
+          image_url: '/images/menu/muffin.jpg',
           is_available: true,
           category: 5
         }
@@ -539,8 +548,6 @@ class ApiService {
       '/payments/': this.getMockPayments(),
       '/users': this.getMockUsers(),
       '/users/': this.getMockUsers(),
-      '/auth/login/': this.getMockLoginResponse(),
-      '/auth/login': this.getMockLoginResponse()
     };
 
     // Try exact match first, then try without trailing slash, then try with trailing slash
@@ -561,7 +568,26 @@ class ApiService {
     const savedProducts = localStorage.getItem('smart_cafe_products');
     if (savedProducts) {
       try {
-        return JSON.parse(savedProducts);
+        const products = JSON.parse(savedProducts);
+        const oldImageUrls: Record<string, string> = {
+          "https://images.unsplash.com/photo-1510591160862-de0fe9e1e8e6?w=400&h=400&fit=crop": "/images/menu/americano.jpg",
+          "https://images.unsplash.com/photo-1566753323163-79e1b44b3e77?w=400&h=400&fit=crop": "/images/menu/cappuccino.jpg",
+          "https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop": "/images/menu/mocha.jpg",
+          "https://images.unsplash.com/photo-1541167760496-1628856ab772?w=400&h=400&fit=crop": "/images/menu/espresso.jpg",
+          "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=400&fit=crop": "/images/menu/iced-latte.jpg",
+          "https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400&h=400&fit=crop": "/images/menu/cold-brew.jpg",
+          "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop": "/images/menu/iced-tea.jpg",
+          "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=400&h=400&fit=crop": "/images/menu/frappuccino.jpg",
+          "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=400&fit=crop": "/images/menu/caramel-frappe.jpg",
+          "https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=400&fit=crop": "/images/menu/chocolate-smoothie.jpg",
+          "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=400&fit=crop": "/images/menu/chocolate-cake.jpg",
+          "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=400&h=400&fit=crop": "/images/menu/cheesecake.jpg",
+          "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=400&fit=crop": "/images/menu/tiramisu.jpg",
+          "https://images.unsplash.com/photo-1555507036-ab794f773d83?w=400&h=400&fit=crop": "/images/menu/croissant.jpg",
+          "https://images.unsplash.com/photo-1586985289906-406988974504?w=400&h=400&fit=crop": "/images/menu/danish-pastry.jpg",
+          "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=400&h=400&fit=crop": "/images/menu/muffin.jpg"
+        };
+        return Array.isArray(products) ? products.map(product => ({ ...product, image_url: oldImageUrls[product.image_url] || product.image_url })) : [];
       } catch (error) {
         console.error('Error parsing saved products:', error);
       }
@@ -575,7 +601,7 @@ class ApiService {
         name: 'Americano',
         description: 'Classic americano coffee made from high-quality coffee beans',
         price: 15.00,
-        image_url: 'https://images.unsplash.com/photo-1510591160862-de0fe9e1e8e6?w=400&h=400&fit=crop',
+        image_url: '/images/menu/americano.jpg',
         is_available: true,
         category: 1
       },
@@ -584,7 +610,7 @@ class ApiService {
         name: 'Cappuccino',
         description: 'Cappuccino coffee with frothed milk and creamy foam',
         price: 18.00,
-        image_url: 'https://images.unsplash.com/photo-1566753323163-79e1b44b3e77?w=400&h=400&fit=crop',
+        image_url: '/images/menu/cappuccino.jpg',
         is_available: true,
         category: 1
       },
@@ -593,7 +619,7 @@ class ApiService {
         name: 'Mocha',
         description: 'Rich coffee blend with chocolate and steamed milk',
         price: 20.00,
-        image_url: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop',
+        image_url: '/images/menu/mocha.jpg',
         is_available: true,
         category: 1
       },
@@ -602,7 +628,7 @@ class ApiService {
         name: 'Espresso',
         description: 'Strong, concentrated coffee shot',
         price: 12.00,
-        image_url: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=400&h=400&fit=crop',
+        image_url: '/images/menu/espresso.jpg',
         is_available: true,
         category: 1
       },
@@ -613,7 +639,7 @@ class ApiService {
         name: 'Iced Latte',
         description: 'Cold latte coffee with milk and ice',
         price: 16.00,
-        image_url: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=400&fit=crop',
+        image_url: '/images/menu/iced-latte.jpg',
         is_available: true,
         category: 2
       },
@@ -622,7 +648,7 @@ class ApiService {
         name: 'Cold Brew',
         description: 'Smooth cold-brewed coffee served over ice',
         price: 17.00,
-        image_url: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=400&h=400&fit=crop',
+        image_url: '/images/menu/cold-brew.jpg',
         is_available: true,
         category: 2
       },
@@ -631,7 +657,7 @@ class ApiService {
         name: 'Iced Tea',
         description: 'Refreshing iced tea with lemon',
         price: 14.00,
-        image_url: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop',
+        image_url: '/images/menu/iced-tea.jpg',
         is_available: true,
         category: 2
       },
@@ -642,7 +668,7 @@ class ApiService {
         name: 'Frappuccino',
         description: 'Blended coffee drink with ice and whipped cream',
         price: 22.00,
-        image_url: 'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=400&h=400&fit=crop',
+        image_url: '/images/menu/frappuccino.jpg',
         is_available: true,
         category: 3
       },
@@ -651,7 +677,7 @@ class ApiService {
         name: 'Caramel Frappé',
         description: 'Blended coffee with caramel sauce and ice',
         price: 24.00,
-        image_url: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=400&fit=crop',
+        image_url: '/images/menu/caramel-frappe.jpg',
         is_available: true,
         category: 3
       },
@@ -660,7 +686,7 @@ class ApiService {
         name: 'Chocolate Smoothie',
         description: 'Rich chocolate smoothie with ice cream',
         price: 25.00,
-        image_url: 'https://images.unsplash.com/photo-1579952363873-27d3bfad9c0d?w=400&h=400&fit=crop',
+        image_url: '/images/menu/chocolate-smoothie.jpg',
         is_available: true,
         category: 3
       },
@@ -671,7 +697,7 @@ class ApiService {
         name: 'Chocolate Cake',
         description: 'Rich chocolate cake with layers of cream',
         price: 25.00,
-        image_url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=400&fit=crop',
+        image_url: '/images/menu/chocolate-cake.jpg',
         is_available: true,
         category: 4
       },
@@ -680,7 +706,7 @@ class ApiService {
         name: 'Cheesecake',
         description: 'Creamy New York style cheesecake',
         price: 28.00,
-        image_url: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=400&h=400&fit=crop',
+        image_url: '/images/menu/cheesecake.jpg',
         is_available: true,
         category: 4
       },
@@ -689,7 +715,7 @@ class ApiService {
         name: 'Tiramisu',
         description: 'Classic Italian coffee-flavored dessert',
         price: 30.00,
-        image_url: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=400&fit=crop',
+        image_url: '/images/menu/tiramisu.jpg',
         is_available: true,
         category: 4
       },
@@ -700,7 +726,7 @@ class ApiService {
         name: 'Croissant',
         description: 'Buttery, flaky pastry perfect with coffee',
         price: 12.00,
-        image_url: 'https://images.unsplash.com/photo-1555507036-ab794f773d83?w=400&h=400&fit=crop',
+        image_url: '/images/menu/croissant.jpg',
         is_available: true,
         category: 5
       },
@@ -709,7 +735,7 @@ class ApiService {
         name: 'Danish Pastry',
         description: 'Sweet pastry with fruit filling',
         price: 14.00,
-        image_url: 'https://images.unsplash.com/photo-1586985289906-406988974504?w=400&h=400&fit=crop',
+        image_url: '/images/menu/danish-pastry.jpg',
         is_available: true,
         category: 5
       },
@@ -718,7 +744,7 @@ class ApiService {
         name: 'Muffin',
         description: 'Fresh blueberry muffin',
         price: 10.00,
-        image_url: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=400&h=400&fit=crop',
+        image_url: '/images/menu/muffin.jpg',
         is_available: true,
         category: 5
       }
@@ -890,7 +916,8 @@ class ApiService {
   }
 
   private getMockOrders(): OrderWithDetails[] {
-    return [
+    if (this.mockOrderData) return this.mockOrderData;
+    return this.mockOrderData = [
       // Recent orders for all user types
       {
         id: 1,
@@ -910,7 +937,7 @@ class ApiService {
             quantity: 2,
             price_at_time: 15.00,
             product_name: 'Americano',
-            product_image_url: 'https://images.unsplash.com/photo-1510591160862-de0fe9e1e8e6?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/americano.jpg'
           }
         ],
         total_amount: 30.00
@@ -932,7 +959,7 @@ class ApiService {
             quantity: 1,
             price_at_time: 18.00,
             product_name: 'Cappuccino',
-            product_image_url: 'https://images.unsplash.com/photo-1566753323163-79e1b44b3e77?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/cappuccino.jpg'
           },
           {
             id: 3,
@@ -941,7 +968,7 @@ class ApiService {
             quantity: 1,
             price_at_time: 25.00,
             product_name: 'Chocolate Cake',
-            product_image_url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/chocolate-cake.jpg'
           }
         ],
         total_amount: 43.00
@@ -964,7 +991,7 @@ class ApiService {
             quantity: 1,
             price_at_time: 16.00,
             product_name: 'Iced Latte',
-            product_image_url: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/iced-latte.jpg'
           },
           {
             id: 5,
@@ -973,7 +1000,7 @@ class ApiService {
             quantity: 2,
             price_at_time: 12.00,
             product_name: 'Croissant',
-            product_image_url: 'https://images.unsplash.com/photo-1555507036-ab794f773d83?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/croissant.jpg'
           }
         ],
         total_amount: 40.00
@@ -995,7 +1022,7 @@ class ApiService {
             quantity: 1,
             price_at_time: 20.00,
             product_name: 'Mocha',
-            product_image_url: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/mocha.jpg'
           }
         ],
         total_amount: 20.00
@@ -1018,7 +1045,7 @@ class ApiService {
             quantity: 1,
             price_at_time: 22.00,
             product_name: 'Frappuccino',
-            product_image_url: 'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/frappuccino.jpg'
           }
         ],
         total_amount: 22.00
@@ -1041,7 +1068,7 @@ class ApiService {
             quantity: 1,
             price_at_time: 24.00,
             product_name: 'Caramel Frappé',
-            product_image_url: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/caramel-frappe.jpg'
           },
           {
             id: 9,
@@ -1050,7 +1077,7 @@ class ApiService {
             quantity: 1,
             price_at_time: 30.00,
             product_name: 'Tiramisu',
-            product_image_url: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=400&fit=crop'
+            product_image_url: '/images/menu/tiramisu.jpg'
           }
         ],
         total_amount: 54.00
@@ -1151,18 +1178,6 @@ class ApiService {
     localStorage.setItem('smart_cafe_users', JSON.stringify(users));
   }
 
-  private getMockLoginResponse() {
-    return {
-      access: 'mock_access_token_12345',
-      refresh: 'mock_refresh_token_67890',
-      user: {
-        id: 1,
-        name: 'Ahmed Mohammed',
-        phone: '+966501234567',
-        role: 'admin'
-      }
-    };
-  }
 
   // Authentication
   async login(credentials: LoginRequest): Promise<LoginResponse> {

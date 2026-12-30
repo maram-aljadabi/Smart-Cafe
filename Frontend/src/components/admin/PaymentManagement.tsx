@@ -143,7 +143,7 @@ export const PaymentManagement: React.FC = () => {
               <div>
                 <p className="text-sm text-gray-600">Total Payments</p>
                 <p className="text-2xl" style={{ color: '#8B4513' }}>
-                  ${totalAmount.toFixed(2)}
+                  SAR {totalAmount.toFixed(2)}
                 </p>
               </div>
               <CreditCard className="w-8 h-8" style={{ color: '#D2691E' }} />
@@ -226,7 +226,7 @@ export const PaymentManagement: React.FC = () => {
                       </TableCell>
                       <TableCell>
                         <span className="font-medium" style={{ color: '#D2691E' }}>
-                          ${payment.amount.toFixed(2)}
+                          SAR {payment.amount.toFixed(2)}
                         </span>
                       </TableCell>
                       <TableCell>
@@ -287,7 +287,7 @@ const PaymentDetailsView: React.FC<{ payment: PaymentWithDetails }> = ({ payment
       <div>
         <p className="text-sm text-gray-600">Amount</p>
         <p className="text-lg font-medium" style={{ color: '#D2691E' }}>
-          ${payment.amount.toFixed(2)}
+          SAR {payment.amount.toFixed(2)}
         </p>
       </div>
       <div>
@@ -331,14 +331,14 @@ const PaymentDetailsView: React.FC<{ payment: PaymentWithDetails }> = ({ payment
           {payment.order_details.order_details.map((item) => (
             <div key={item.id} className="flex justify-between text-sm">
               <span>{item.product_name} × {item.quantity}</span>
-              <span>${(item.price_at_time * item.quantity).toFixed(2)}</span>
+              <span>SAR {(item.price_at_time * item.quantity).toFixed(2)}</span>
             </div>
           ))}
         </div>
         <div className="pt-2 mt-2 border-t border-gray-200">
           <div className="flex justify-between font-medium">
             <span>Total:</span>
-            <span>${payment.order_details.total_amount.toFixed(2)}</span>
+            <span>SAR {payment.order_details.total_amount.toFixed(2)}</span>
           </div>
         </div>
       </div>

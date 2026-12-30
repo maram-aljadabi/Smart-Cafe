@@ -8,7 +8,9 @@ import {
   Settings,
   TrendingUp,
   ShoppingCart,
-  Clock
+  Clock,
+  LayoutDashboard,
+  Sparkles
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
@@ -138,42 +140,32 @@ export const AdminDashboard: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#fefcf8' }}>
+    <div className="cafe-app cafe-admin">
       <AdminHeader user={user!} />
-
-      <main className="pt-16 pb-6">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <h1 className="text-3xl mb-2" style={{ color: '#8B4513' }}>
-              Admin Dashboard
-            </h1>
-            <p className="text-gray-600">Welcome {user?.name} - Comprehensive system management</p>
-          </motion.div>
-
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="flex w-full flex-wrap gap-1 mb-8 p-1 bg-gray-100 rounded-lg overflow-x-auto">
-              <TabsTrigger value="overview" className="flex-none px-3 py-2 text-sm font-medium">Overview</TabsTrigger>
-              <TabsTrigger value="products" className="flex-none px-3 py-2 text-sm font-medium">Products</TabsTrigger>
-              <TabsTrigger value="orders" className="flex-none px-3 py-2 text-sm font-medium">Orders</TabsTrigger>
-              <TabsTrigger value="users" className="flex-none px-3 py-2 text-sm font-medium">Users</TabsTrigger>
-              <TabsTrigger value="payments" className="flex-none px-3 py-2 text-sm font-medium">Payments</TabsTrigger>
-              <TabsTrigger value="analytics" className="flex-none px-3 py-2 text-sm font-medium">Analytics</TabsTrigger>
-              <TabsTrigger value="ai" className="flex-none px-3 py-2 text-sm font-medium">AI Insights</TabsTrigger>
-              <TabsTrigger value="settings" className="flex-none px-3 py-2 text-sm font-medium">Settings</TabsTrigger>
+      <main className="cafe-admin-main">
+        <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="cafe-admin-layout">
+          <aside className="cafe-admin-sidebar">
+            <TabsList className="cafe-admin-nav" aria-label="Administration">
+              <TabsTrigger value="overview"><LayoutDashboard />Overview</TabsTrigger>
+              <TabsTrigger value="products"><Package />Products</TabsTrigger>
+              <TabsTrigger value="orders"><ShoppingCart />Orders</TabsTrigger>
+              <TabsTrigger value="users"><Users />Users</TabsTrigger>
+              <TabsTrigger value="payments"><CreditCard />Payments</TabsTrigger>
+              <TabsTrigger value="analytics"><BarChart3 />Analytics</TabsTrigger>
+              <TabsTrigger value="ai"><Sparkles />AI Insights</TabsTrigger>
+              <TabsTrigger value="settings"><Settings />Settings</TabsTrigger>
             </TabsList>
-
+          </aside>
+          <section className="cafe-admin-content">
             <TabsContent value="overview">
+              <div className="cafe-page-heading"><div><h1>Overview</h1><p>Welcome back, {user?.name}</p></div></div>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="space-y-6"
               >
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="cafe-kpi-grid">
                   <StatCard
                     title="Total Orders"
                     value={stats.totalOrders}
@@ -182,7 +174,7 @@ export const AdminDashboard: React.FC = () => {
                   
                   <StatCard
                     title="Total Revenue"
-                    value={`$${(Number(stats.totalRevenue) || 0).toFixed(2)}`}
+                    value={`SAR ${(Number(stats.totalRevenue) || 0).toFixed(2)}`}
                     icon={<CreditCard className="w-6 h-6" style={{ color: '#D2691E' }} />}
                   />
                   
@@ -208,8 +200,6 @@ export const AdminDashboard: React.FC = () => {
                     title="Completed Orders"
                     value={stats.completedOrders}
                     icon={<BarChart3 className="w-6 h-6" style={{ color: '#8B4513' }} />}
-                    trend="+15%"
-                    trendUp={true}
                   />
                 </div>
 
@@ -308,8 +298,8 @@ export const AdminDashboard: React.FC = () => {
             <TabsContent value="settings">
               <SystemSettings />
             </TabsContent>
-          </Tabs>
-        </div>
+          </section>
+        </Tabs>
       </main>
     </div>
   );

@@ -62,17 +62,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess, onShowSignU
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="min-h-screen flex items-center justify-center p-4"
+      className="cafe-auth-screen cafe-auth-login"
       style={{ backgroundColor: '#fefcf8' }}
     >
+            <aside className="cafe-auth-brand">
+        <div className="cafe-brand-mark"><Coffee size={36} aria-hidden="true" /></div>
+        <h1>Smart Café</h1>
+        <p>Order your favorites, manage the cash desk, and keep café operations connected.</p>
+      </aside>
       <Card className="w-full max-w-md" style={{ borderColor: '#D2691E' }}>
         <CardHeader className="text-center">
-          <Coffee className="w-12 h-12 mx-auto mb-4" style={{ color: '#8B4513' }} />
           <CardTitle className="text-2xl" style={{ color: '#8B4513' }}>
-            Smart Café
+            Sign in
           </CardTitle>
           <CardDescription>
-            Sign in to access the system
+            Access your café workspace
           </CardDescription>
         </CardHeader>
         

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Café - QR-based digital ordering system for cafés with real-time order tracking">
+  <meta name="keywords" content="café, coffee, digital menu, QR code, ordering, mobile app">
+  <meta name="author" content="Smart Café">
+  
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#8B4513">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Smart Café">
+  <meta name="msapplication-TileColor" content="#8B4513">
+  <meta name="msapplication-tap-highlight" content="no">
+  
+  <!-- Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?q=80&w=192">
+  <link rel="icon" type="image/png" sizes="512x512" href="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?q=80&w=512">
+  <link rel="apple-touch-icon" href="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?q=80&w=192">
+  
+  <!-- Preconnect to external resources -->
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Splash Screen Images -->
+  <link rel="apple-touch-startup-image" href="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?q=80&w=1024" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)">
+  
+  <title>Smart Café - Digital Ordering System</title>
+  
+  <style>
+    /* Critical CSS for faster loading */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #fefcf8;
+      color: #2d1b0f;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    /* Loading screen */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, #fefcf8 0%, #f5f1eb 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease-out;
+    }
+    
+    .loading-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .coffee-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      animation: bounce 1s infinite;
+    }
+    
+    .loading-text {
+      color: #8B4513;
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #e6ddd1;
+      border-top: 3px solid #8B4513;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-10px);
+      }
+      60% {
+        transform: translateY(-5px);
+      }
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Install prompt styles */
+    .install-prompt {
+      position: fixed;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid #e6ddd1;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 4px 20px rgba(139, 69, 19, 0.1);
+      z-index: 1000;
+      transform: translateY(100px);
+      transition: transform 0.3s ease-out;
+    }
+    
+    .install-prompt.show {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="coffee-icon">☕</div>
+    <div class="loading-text">Smart Café</div>
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="root"></div>
+
+  <!-- Offline indicator -->
+  <div id="offline-indicator" style="display: none; position: fixed; top: 0; left: 0; right: 0; background: #dc2626; color: white; text-align: center; padding: 0.5rem; z-index: 10000;">
+    <span>⚠️ You're offline. Some features may be limited.</span>
+  </div>
+
+  <!-- App Install Prompt -->
+  <div id="install-prompt" class="install-prompt" style="display: none;">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <div style="background: #8B4513; color: white; padding: 0.5rem; border-radius: 8px;">
+        📱
+      </div>
+      <div style="flex: 1;">
+        <div style="font-weight: 600; color: #2d1b0f; margin-bottom: 0.25rem;">Install Smart Café</div>
+        <div style="font-size: 0.875rem; color: #6b5b4a;">Add to home screen for faster access</div>
+      </div>
+      <button id="install-button" style="background: #8B4513; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;">
+        Install
+      </button>
+      <button id="dismiss-button" style="background: transparent; border: none; font-size: 1.25rem; cursor: pointer; color: #6b5b4a;">
+        ×
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          const registration = await navigator.serviceWorker.register('/sw.js');
+          console.log('✅ Smart Café: Service Worker registered successfully:', registration.scope);
+          
+          // Check for updates
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                // Show update available notification
+                showUpdateAvailable();
+              }
+            });
+          });
+        } catch (error) {
+          console.error('❌ Smart Café: Service Worker registration failed:', error);
+        }
+      });
+    }
+
+    // PWA Install Prompt
+    let deferredPrompt;
+    const installPrompt = document.getElementById('install-prompt');
+    const installButton = document.getElementById('install-button');
+    const dismissButton = document.getElementById('dismiss-button');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      
+      // Show install prompt after a delay
+      setTimeout(() => {
+        if (!localStorage.getItem('install-prompt-dismissed')) {
+          installPrompt.style.display = 'block';
+          setTimeout(() => installPrompt.classList.add('show'), 100);
+        }
+      }, 3000);
+    });
+
+    installButton.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        
+        if (outcome === 'accepted') {
+          console.log('📱 Smart Café: App installed successfully');
+        }
+        
+        deferredPrompt = null;
+        hideInstallPrompt();
+      }
+    });
+
+    dismissButton.addEventListener('click', () => {
+      localStorage.setItem('install-prompt-dismissed', 'true');
+      hideInstallPrompt();
+    });
+
+    function hideInstallPrompt() {
+      installPrompt.classList.remove('show');
+      setTimeout(() => {
+        installPrompt.style.display = 'none';
+      }, 300);
+    }
+
+    // Online/Offline Detection
+    const offlineIndicator = document.getElementById('offline-indicator');
+
+    function updateOnlineStatus() {
+      if (navigator.onLine) {
+        offlineIndicator.style.display = 'none';
+      } else {
+        offlineIndicator.style.display = 'block';
+      }
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // Hide loading screen when app loads
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const loadingScreen = document.getElementById('loading-screen');
+        loadingScreen.classList.add('hidden');
+        
+        setTimeout(() => {
+          loadingScreen.style.display = 'none';
+        }, 500);
+      }, 1000);
+    });
+
+    // Update available notification
+    function showUpdateAvailable() {
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        background: #8B4513;
+        color: white;
+        padding: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 10001;
+        cursor: pointer;
+      `;
+      notification.innerHTML = `
+        <div style="font-weight: 600; margin-bottom: 0.5rem;">Update Available!</div>
+        <div style="font-size: 0.875rem;">Click to refresh and get the latest version</div>
+      `;
+      
+      notification.addEventListener('click', () => {
+        window.location.reload();
+      });
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 10000);
+    }
+
+    // QR Code scanning (if available)
+    function initQRScanner() {
+      // QR code scanner functionality would be implemented here
+      // Using libraries like ZXing or QuaggaJS
+    }
+
+    // Push notification permission
+    async function requestNotificationPermission() {
+      if ('Notification' in window && navigator.serviceWorker) {
+        const permission = await Notification.requestPermission();
+        
+        if (permission === 'granted') {
+          console.log('🔔 Smart Café: Notification permission granted');
+          
+          // Subscribe to push notifications
+          const registration = await navigator.serviceWorker.ready;
+          const subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: 'YOUR_VAPID_PUBLIC_KEY' // Replace with actual VAPID key
+          });
+          
+          console.log('📬 Smart Café: Push subscription:', subscription);
+        }
+      }
+    }
+
+    // Request notification permission after user interaction
+    document.addEventListener('click', () => {
+      if (!localStorage.getItem('notification-permission-requested')) {
+        localStorage.setItem('notification-permission-requested', 'true');
+        setTimeout(requestNotificationPermission, 1000);
+      }
+    }, { once: true });
+
+    // Performance monitoring
+    window.addEventListener('load', () => {
+      if ('performance' in window) {
+        const perfData = performance.getEntriesByType('navigation')[0];
+        console.log('⚡ Smart Café: Load time:', perfData.loadEventEnd - perfData.loadEventStart, 'ms');
+      }
+    });
+
+    console.log('🚀 Smart Café: App initialized successfully!');
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+# Django Core
+Django==4.2.7
+djangorestframework==3.14.0
+
+# CORS and Security
+django-cors-headers==4.3.1
+djangorestframework-simplejwt==5.3.0
+
+# Configuration and Environment
+python-decouple==3.8
+
+# Image Processing
+pillow==10.1.0
+
+# Filtering and Extensions
+django-filter==23.4
+django-extensions==3.2.3
+
+# Testing
+coverage==7.3.2
+pytest==7.4.3
+pytest-django==4.7.0
+pytest-cov==4.1.0
+factory-boy==3.3.1
+
+# Database (optional for production)
+dj-database-url==2.1.0
+
+# Static files serving
+whitenoise==6.6.0
+
+# Excel export support
+openpyxl==3.1.2
+xlsxwriter==3.1.9
+
+# PDF export support
+reportlab==4.4.3
+
+# دعم XML للـ APIs
+# XML support is built into Django REST Framework
+
+# AI and Machine Learning Libraries
+scikit-learn==1.3.0
+pandas==2.0.3
+numpy==1.24.3
+scipy==1.10.1
+joblib==1.3.2
+
+# Data Visualization (optional)
+matplotlib==3.7.2
+seaborn==0.12.2
+
+# Flask for AI API
+Flask==2.3.3
+flask-cors==4.0.0
+
+# HTTP requests for AI integration
+requests==2.31.0

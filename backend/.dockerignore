@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+**/__pycache__
+*.sqlite3
+data
+ml_models
+media
+staticfiles
